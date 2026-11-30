@@ -9,7 +9,7 @@ from pddl.parser.problem import ProblemParser
 
 from macq.core import GroundedFluent, ObjectType, PlanningObject
 from macq.generate.pddl import UniformWalkSampling, VanillaSampling
-from macq.io import InvalidTraceFile, read_trace, read_traces, write_trace
+from macq.io import InvalidTraceFile, dumps_trace, read_trace, read_traces, write_trace
 from macq.observation import (
     ActionObservation,
     AtomicPartialObservation,
@@ -87,6 +87,24 @@ def state_values(trace):
 
 def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
+
+
+# -- dumps_trace -------------------------------------------------------------
+
+
+@pytest.mark.parametrize("problem_id", [None, "p07"])
+def test_dumps_trace_is_the_bytes_write_trace_writes(tmp_path, domain, problem, problem_id):
+    trace = walk(domain, problem)
+    partial = trace.tokenize(PartialObservation, percent_missing=0.5, rng=random.Random(3))
+    for source in (trace, partial, trace.tokenize(ActionObservation)):
+        write_trace(tmp_path / "t.json", source, problem=problem_id)
+        expected = (tmp_path / "t.json").read_bytes()
+        assert dumps_trace(source, problem_id).encode("utf-8") == expected
+
+
+def test_dumps_trace_refuses_what_write_trace_refuses():
+    with pytest.raises(ValueError):
+        dumps_trace([])
 
 
 # -- round trips -------------------------------------------------------------
