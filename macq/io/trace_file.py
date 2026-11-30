@@ -61,10 +61,27 @@ def write_trace(path: PathLike, source: Source, problem: Optional[str] = None):
             Raised if a state is keyed by strings instead of fluents, as in
             `AtomicPartialObservation`.
     """
-    Path(path).write_text(_dumps(source, problem), encoding="utf-8", newline="\n")
+    Path(path).write_text(dumps_trace(source, problem), encoding="utf-8", newline="\n")
 
 
-def _dumps(source: Source, problem: Optional[str]) -> str:
+def dumps_trace(source: Source, problem: Optional[str] = None) -> str:
+    """Returns the text `write_trace` would write for one trace, without writing it.
+
+    Use it to measure or hash a trace file before it is written: encoding the text as
+    UTF-8 gives exactly the bytes `write_trace` writes.
+
+    Args:
+        source (Trace | Sequence[Observation]):
+            The trace, or the tokens of one trace, in order.
+        problem (str):
+            Optional; The problem id to record, as for `write_trace`.
+
+    Raises:
+        ValueError:
+            Raised in the same cases as `write_trace`.
+        TypeError:
+            Raised in the same cases as `write_trace`.
+    """
     if problem is None and isinstance(source, Trace):
         problem = source.problem_id
     if problem is not None and not isinstance(problem, str):
