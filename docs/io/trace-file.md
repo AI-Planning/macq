@@ -25,6 +25,10 @@ problem=None)` returns a `Trace` with `problem_id` set from the file, and
 `read_traces(paths, domain, problem=None)` returns a `TraceList`. The domain and problem
 can be filenames or parsed `pddl` objects.
 
+`dumps_trace(source, problem=None)` returns the text `write_trace` would write, without
+writing it. Encoded as UTF-8 it is exactly the file's bytes, so it can be used to
+measure or hash a trace file before writing it.
+
 To get the tokens an extractor needs, tokenize what you read at rate 0, for example
 `PartialObservation` with `percent_missing=0` or `NoisyObservation` with
 `percent_noisy=0`. Unknown values are kept exactly. `ActionObservation` works on files
